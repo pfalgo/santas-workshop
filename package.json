@@ -1,0 +1,17 @@
+{
+  "name": "santas-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Santa's Naughty or Nice List at santasworkshop.fyi: one static page on Cloudflare Pages",
+  "scripts": {
+    "dev": "wrangler pages dev site --port 8788",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "deploy:dev": "wrangler pages deploy site --project-name santas-workshop --branch dev",
+    "deploy:prod": "echo \"Production deploys need Patrick's go-ahead. Run: wrangler pages deploy site --project-name santas-workshop --branch main\" && exit 1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "wrangler": "^3.90.0"
+  }
+}
