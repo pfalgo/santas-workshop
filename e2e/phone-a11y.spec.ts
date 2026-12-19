@@ -154,7 +154,7 @@ test('Share with other grown-ups sends the link, never the secret or a name', as
   await page.click('#tell');
   const d = await page.evaluate(() => (window as any).shared);
   expect(d.url).toBe('https://santasworkshop.fyi/');
-  expect(d.text).toContain('https://www.tiktok.com/@santasworkshop534/video/7721124871836667167');
+  expect(d.text).toContain('https://santasworkshop.fyi/video');
   expect(d.text).not.toMatch(/star|ornament|candy|secret|tap/i);
   expect(JSON.stringify(d)).not.toContain('Maximiliano');
   expect(await page.locator('body').innerText()).not.toMatch(/ornament|candy cane/i);
@@ -169,5 +169,5 @@ test('Share with other grown-ups copies the message when there is no share sheet
   await page.goto('/#season');
   await page.click('#tell');
   await expect(page.locator('#told')).toContainText('Copied.');
-  expect(await page.evaluate(() => (window as any).copied)).toMatch(/^Santa's Naughty or Nice List[\s\S]*https:\/\/www\.tiktok\.com\/@santasworkshop534\/video\/7721124871836667167\s+https:\/\/santasworkshop\.fyi\/$/);
+  expect(await page.evaluate(() => (window as any).copied)).toMatch(/^Santa's Naughty or Nice List[\s\S]*https:\/\/santasworkshop\.fyi\/video\s+https:\/\/santasworkshop\.fyi\/$/);
 });
