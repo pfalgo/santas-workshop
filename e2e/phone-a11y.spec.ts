@@ -147,13 +147,18 @@ test('the self-hosted fonts load', async ({ page }) => {
 
 test('Share with other grown-ups sends the link, never the secret or a name', async ({ page }) => {
   await page.addInitScript(() => {
-    (navigator as any).share = (d: any) => { (window as any).shared = d; return Promise.resolve(); };
+    (navigator as any).canShare = () => true;
+    (navigator as any).share = (d: any) => { (window as any).shared = { ...d, files: (d.files || []).map((f: File) => [f.name, f.type, f.size > 1000]) }; return Promise.resolve(); };
   });
   await page.goto('/#season');
   await check(page, 'Maximiliano');
-  await page.click('#tell');
+  await page.locator('#tell').scrollIntoViewIfNeeded();
+  await expect.poll(async () => {
+    await page.click('#tell');
+    return page.evaluate(() => (window as any).shared.files);
+  }).toEqual([['santas-workshop.png', 'image/png', true]]);
   const d = await page.evaluate(() => (window as any).shared);
-  expect(d.url).toBe('https://santasworkshop.fyi/');
+  expect(d.text).toContain('Open the app, nothing to install:\nhttps://santasworkshop.fyi/\n');
   expect(d.text).toContain('https://santasworkshop.fyi/for-grown-ups');
   expect(d.text).not.toMatch(/star|ornament|candy|secret|tap/i);
   expect(JSON.stringify(d)).not.toContain('Maximiliano');
@@ -169,5 +174,5 @@ test('Share with other grown-ups copies the message when there is no share sheet
   await page.goto('/#season');
   await page.click('#tell');
   await expect(page.locator('#told')).toContainText('Copied.');
-  expect(await page.evaluate(() => (window as any).copied)).toMatch(/^Santa's Naughty or Nice List[\s\S]*https:\/\/santasworkshop\.fyi\/for-grown-ups\s+https:\/\/santasworkshop\.fyi\/$/);
+  expect(await page.evaluate(() => (window as any).copied)).toMatch(/^Santa's Naughty or Nice List[\s\S]*https:\/\/santasworkshop\.fyi\/\s[\s\S]*https:\/\/santasworkshop\.fyi\/for-grown-ups$/);
 });

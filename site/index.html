@@ -988,14 +988,22 @@ function copyText(text, done, blocked) {
 }
 
 /* Share the site with other grown-ups. Kids may press this, so the message never mentions the tree decorations or a name. The linked video does explain the decorations. */
-const SITE = 'https://santasworkshop.fyi/';
-const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice. Every answer is kind, and kids can write a letter to Santa too.\n\nA short how-to video for grown-ups: https://santasworkshop.fyi/for-grown-ups";
+const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice. Every answer is kind, and kids can write a letter to Santa too.\n\nOpen the app, nothing to install:\nhttps://santasworkshop.fyi/\n\nA short how-to video for grown-ups:\nhttps://santasworkshop.fyi/for-grown-ups";
+/* Load the picture as the button comes into view, so the share sheet can open right on the tap. */
+let tellPic = null;
+if (navigator.share && 'IntersectionObserver' in window) new IntersectionObserver((seen, io) => {
+  if (!seen.some(e => e.isIntersecting)) return;
+  io.disconnect();
+  fetch('og.png').then(r => r.ok ? r.blob() : null).then(b => { if (b) tellPic = new File([b], 'santas-workshop.png', { type: 'image/png' }); }).catch(() => {});
+}, { rootMargin: '300px' }).observe($('tell'));
 $('tell').addEventListener('click', () => {
   $('told').textContent = '';
-  const copy = () => copyText(TELL + '\n\n' + SITE,
+  const copy = () => copyText(TELL,
     () => { $('told').textContent = 'Copied. Paste it into a message to another grown-up.'; },
     () => { $('told').textContent = 'Copy was blocked here. The address is santasworkshop.fyi'; });
-  if (navigator.share) navigator.share({ title: "Santa's Naughty or Nice List", text: TELL, url: SITE }).catch(err => { if (!err || err.name !== 'AbortError') copy(); });
+  const msg = { title: "Santa's Naughty or Nice List", text: TELL };
+  if (tellPic && navigator.canShare?.({ files: [tellPic] })) msg.files = [tellPic];
+  if (navigator.share) navigator.share(msg).catch(err => { if (!err || err.name !== 'AbortError') copy(); });
   else copy();
 });
 let clearArm = null;
