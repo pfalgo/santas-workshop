@@ -88,6 +88,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.r
 .bar.on{visibility:visible}
 .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#fff 10px 20px)}
 .result{position:relative;max-width:480px;margin:12px auto 0;background:var(--snow);color:var(--ink);border-radius:24px;padding:24px 20px 22px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.4);overflow:hidden;animation:rise .6s cubic-bezier(.2,1.4,.4,1) both}
+.result,.letter,.msg{overflow-wrap:anywhere}
 .result[hidden]{display:none}
 @keyframes rise{from{transform:translateY(30px) scale(.94);opacity:0}}
 .result::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(45deg,var(--red) 0 14px,#fff 14px 28px)}
@@ -850,6 +851,81 @@ function renderLetter() {
   $('lsign').textContent = cur.name;
   $('mail').href = 'mailto:?subject=' + encodeURIComponent(`${cur.name}'s letter to Santa`) + '&body=' + encodeURIComponent(letterText());
   $('sent').textContent = '';
+  makePicture();
+}
+/* The letter as a picture, drawn on the device from the card's own words, so what's shared looks like the page. Kept ready because share() must follow the tap closely. */
+let picture = null, picJob = 0;
+async function makePicture() {
+  const job = ++picJob; picture = null;
+  try {
+    const blob = await drawLetter();
+    if (job === picJob && blob) picture = new File([blob], 'letter-to-santa.png', { type: 'image/png' });
+  } catch (e) { console.error(e); }
+}
+async function drawLetter() {
+  const TITLE = '"Mountains of Christmas",cursive', BODY = 'Nunito,system-ui,sans-serif';
+  const parts = [...$('lline').childNodes].map(n => [n.textContent, n.nodeName === 'B']);
+  const empty = !!$('litems').querySelector('.empty'), items = empty ? ['(still thinking!)'] : [...$('litems').children].map(li => li.textContent);
+  const name = $('lsign').textContent, all = parts.map(x => x[0]).join('') + items.join('') + name;
+  await Promise.all([`700 28px ${TITLE}`, `400 17px ${BODY}`, `900 17px ${BODY}`].map(f => document.fonts.load(f, all + 'Dear Santa')));
+  const W = 440, M = 20, P = 24, inner = W - 2 * (M + P), S = 2.5;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const font = bold => `${bold ? 900 : 400} 17px ${BODY}`;
+  // Wrap runs of [text, bold] into lines of [text, bold, x]; a word wider than the line is split.
+  const wrap = (runs, max) => {
+    const lines = [[]]; let x = 0;
+    for (const [text, bold] of runs) {
+      g.font = font(bold);
+      for (let w of text.match(/\s+|\S+/g) || []) {
+        if (x && w.trim() && x + g.measureText(w).width > max) { lines.push([]); x = 0; }
+        if (!x && !w.trim()) continue;
+        while (g.measureText(w).width > max) {
+          const ch = [...w]; let n = ch.length;
+          while (n > 1 && g.measureText(ch.slice(0, n).join('')).width > max) n--;
+          lines[lines.length - 1].push([ch.slice(0, n).join(''), bold, 0]);
+          lines.push([]); w = ch.slice(n).join('');
+        }
+        const line = lines[lines.length - 1], prev = line[line.length - 1];
+        if (prev && prev[1] === bold) prev[0] += w; else line.push([w, bold, x]);
+        x += g.measureText(w).width;
+      }
+    }
+    return lines;
+  };
+  const intro = wrap(parts, inner), wishes = items.map(t => wrap([[t, false]], inner - (empty ? 0 : 22)));
+  const rows = intro.length + 1 + wishes.reduce((n, l) => n + l.length, 0);
+  const cardH = 22 + 40 + rows * 32 + 8 + 32 + 40 + 44 + 14, H = cardH + 2 * M;
+  cv.width = W * S; cv.height = H * S; g.scale(S, S);
+  g.fillStyle = '#0c3a2d'; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.rect(M, M, W - 2 * M, cardH); g.clip();
+  const bg = g.createRadialGradient(W / 2, M + cardH * .4, 0, W / 2, M + cardH * .4, Math.max(W, cardH) * .75);
+  bg.addColorStop(0, '#fdf6e3'); bg.addColorStop(.4, '#fdf6e3'); bg.addColorStop(1, '#ecdcb2');
+  g.fillStyle = bg; g.fillRect(M, M, W, cardH);
+  g.fillStyle = 'rgba(59,36,20,.12)'; for (let ly = 31; ly < cardH; ly += 32) g.fillRect(M, M + ly, W, 1);
+  g.restore();
+  const left = M + P; let y = M + 22;
+  g.textBaseline = 'middle';
+  const put = (t, x, h, f, color) => { g.font = f; g.fillStyle = color; g.fillText(t, x, y + h / 2); };
+  const INK = '#3b2414';
+  put('Dear Santa,', left, 40, `700 28px ${TITLE}`, '#c91f2e'); y += 40;
+  for (const line of intro) { for (const [t, b, x] of line) put(t, left + x, 32, font(b), INK); y += 32; }
+  put('For Christmas I wish for:', left, 32, font(false), INK); y += 32;
+  for (const lines of wishes) lines.forEach((line, i) => {
+    if (empty) { for (const [t] of line) put(t, left, 32, 'italic ' + font(false), '#6f5233'); }
+    else { if (!i) put('•', left + 7, 32, font(true), INK); for (const [t] of line) put(t, left + 22, 32, font(false), INK); }
+    y += 32;
+  });
+  y += 8; put('Love,', left, 32, font(false), INK); y += 32;
+  let size = 26; do g.font = `700 ${size}px ${TITLE}`; while (g.measureText(name).width > inner - 76 && --size > 12);
+  put(name, left, 40, `700 ${size}px ${TITLE}`, INK); y += 40;
+  put('Checked twice and sealed by the North Pole elves', left, 44, `400 12px ${BODY}`, '#6f5233');
+  // The wax seal, from the card's own drawing
+  const [wax, star] = [...document.querySelectorAll('.seal path')].map(el => new Path2D(el.getAttribute('d')));
+  g.translate(W - M - 48, M + cardH - 72); g.rotate(-12 * Math.PI / 180); g.scale(64 / 60, 64 / 60); g.translate(-30, -30);
+  g.fillStyle = '#b3121f'; g.fill(wax);
+  g.strokeStyle = '#e8606a'; g.lineWidth = 2; g.beginPath(); g.arc(30, 30, 15, 0, 7); g.stroke();
+  g.fillStyle = '#f6c445'; g.fill(star);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
 }
 function showLetter(p, v) {
   cur = { key: p.key, name: p.name, v };
@@ -886,7 +962,9 @@ $('share').addEventListener('click', () => {
   if (!cur) return;
   const text = letterText();
   if (navigator.share) {
-    navigator.share({ title: `${cur.name}'s letter to Santa`, text })
+    const title = `${cur.name}'s letter to Santa`;
+    const withPicture = picture && navigator.canShare?.({ files: [picture] });
+    navigator.share(withPicture ? { files: [picture], title } : { title, text })
       .then(() => sealed('Sent to the North Pole! The elves will hand it to Santa.'))
       .catch(err => { if (!err || err.name !== 'AbortError') $('sent').textContent = 'Sharing isn\'t available here. Use Copy letter or Email it instead.'; });
   } else $('sent').textContent = 'Sharing isn\'t available here. Use Copy letter or Email it instead.';

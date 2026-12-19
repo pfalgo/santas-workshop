@@ -60,7 +60,7 @@ Before pressing Check, a grown-up can tap a tree decoration (the tree beside the
 
 - After any result: "What would <Name> love for Christmas?", an input (60 characters) and **Add wish**; wishes show as removable chips and fill a lined letter card ("Dear Santa, My name is…", wish list, "Love, <Name>", a wax seal and "Checked twice and sealed by the North Pole elves"). Off season the letter says "The elves found me on your list, and I'm working hard to be good."
 - Wish lists save per name in `localStorage` and reappear when that name is searched again.
-- **Send to Santa** opens the phone's share sheet (`navigator.share`) with the letter as text; on success the card flies off and "Sent to the North Pole! The elves will hand it to Santa." shows. A cancelled share says nothing.
+- **Send to Santa** opens the phone's share sheet (`navigator.share`) with a picture of the letter (PNG, drawn on the device) that looks like the card on the page; where pictures can't be shared, it sends the letter as text; on success the card flies off and "Sent to the North Pole! The elves will hand it to Santa." shows. A cancelled share says nothing.
 - **Copy letter** copies the text (clipboard API, then a textarea fallback). **Email it** is a `mailto:` link with the letter in the body and no address.
 
 ## 8. Sound

@@ -89,8 +89,40 @@ for (const width of [360, 430]) {
   });
 }
 
-test('Send to Santa shares the letter, and Email it has no address', async ({ page }) => {
+test('Send to Santa shares a picture of the letter', async ({ page }) => {
   await page.addInitScript(() => {
+    (navigator as any).canShare = (d: any) => !!d.files;
+    (navigator as any).share = (d: any) => { (window as any).shared = d; return Promise.resolve(); };
+  });
+  await page.goto('/#season');
+  await check(page, 'Maximiliano');
+  for (const w of ['A red sled', 'A very big box of colored pencils with a sharpener inside it', 'W'.repeat(60)]) {
+    await page.fill('#wish', w);
+    await page.click('#wf button[type=submit]');
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // The picture is drawn just after each change, so press until it's ready.
+  await expect(async () => {
+    await page.click('#share');
+    expect(await page.evaluate(() => !!(window as any).shared?.files)).toBe(true);
+  }).toPass({ timeout: 5_000 });
+  await expect(page.locator('#sent')).toContainText('Sent to the North Pole!');
+  const pic = await page.evaluate(async () => {
+    const { files, text } = (window as any).shared, f = files[0] as File, bmp = await createImageBitmap(f);
+    const url = await new Promise<string>(r => { const fr = new FileReader(); fr.onload = () => r(fr.result as string); fr.readAsDataURL(f); });
+    return { name: f.name, type: f.type, text, w: bmp.width, h: bmp.height, data: url.split(',')[1] };
+  });
+  expect(pic).toMatchObject({ name: 'letter-to-santa.png', type: 'image/png', text: undefined, w: 1100 });
+  expect(pic.h).toBeGreaterThan(1000);
+  if (SHOTS) {
+    require('fs').writeFileSync(`${SHOTS}/letter.png`, Buffer.from(pic.data, 'base64'));
+    await page.locator('#lcard').screenshot({ path: `${SHOTS}/card.png` });
+  }
+});
+
+test('Without picture sharing, Send to Santa shares text, and Email it has no address', async ({ page }) => {
+  await page.addInitScript(() => {
+    (navigator as any).canShare = () => false;
     (navigator as any).share = (d: any) => { (window as any).shared = d; return Promise.resolve(); };
   });
   await page.goto('/#season');
