@@ -8,7 +8,7 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 - [ ] S0.3 Feature clips (skipped: test-video-kit not found in Claude projects or Downloads)
 
 ## S1 Deploy
-- [ ] S1.1 Cloudflare Pages project and dev deploy
+- [ ] S1.1 Cloudflare Pages project and dev deploy (deployed to the dev preview; phone check pending)
 - [ ] S1.2 Production on santasworkshop.fyi (Patrick's go-ahead required)
 
 ## S2 Polish
