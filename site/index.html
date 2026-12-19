@@ -987,9 +987,9 @@ function copyText(text, done, blocked) {
   }
 }
 
-/* Share the site with other grown-ups. The message explains the tree decorations; the page itself never does. No name is included. */
+/* Share the site with other grown-ups. Kids may press this, so the message never mentions the tree decorations or a name. */
 const SITE = 'https://santasworkshop.fyi/';
-const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice.\n\nSecret for grown-ups: before you press Check the list, tap the star on the tree for Nice, the red ornament for Naughty or the candy cane for Borderline. Works November 1 to December 25.";
+const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice. Every answer is kind, and kids can write a letter to Santa too.";
 $('tell').addEventListener('click', () => {
   $('told').textContent = '';
   const copy = () => copyText(TELL + '\n\n' + SITE,
