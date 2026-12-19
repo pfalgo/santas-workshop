@@ -12,8 +12,8 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 - [ ] S1.2 Production on santasworkshop.fyi (Patrick's go-ahead required)
 
 ## S2 Polish
-- [ ] S2.1 Self-host the fonts
-- [ ] S2.2 Real-phone pass
-- [ ] S2.3 Accessibility pass
+- [x] S2.1 Self-host the fonts
+- [ ] S2.2 Real-phone pass (emulated 360 and 430 px pass; real iPhone and Android still to check after S1.1)
+- [x] S2.3 Accessibility pass
 - [ ] S2.4 Optional: split the file (only if Patrick asks)
 - [ ] S2.5 Blog post (separate repo)

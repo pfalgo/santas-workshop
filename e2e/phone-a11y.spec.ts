@@ -1,0 +1,114 @@
+import { test, expect, Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const SHOTS = process.env.SHOTS; // set to a folder to save screenshots
+
+async function check(page: Page, name: string) {
+  await page.fill('#name', name);
+  await page.click('#go');
+  await expect(page.locator('#result')).toBeVisible({ timeout: 8_000 });
+}
+// A real tap at the middle of the decoration, so anything covering it fails the test.
+async function tapDecoration(page: Page, v: string) {
+  const c = page.locator(`#tree .t[data-v="${v}"] circle`).first();
+  await c.scrollIntoViewIfNeeded();
+  const b = (await c.boundingBox())!;
+  expect(Math.round(b.width)).toBeGreaterThanOrEqual(39);
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+}
+async function noSeriousAxe(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const bad = violations.filter(v => ['serious', 'critical'].includes(v.impact ?? ''));
+  expect(bad.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
+}
+const overlaps = (a: any, b: any) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const [v, word] of [['nice', 'Nice!'], ['naughty', 'Naughty'], ['border', 'Borderline']]) {
+  test(`${word}: no serious axe issues, focus on the result`, async ({ page }) => {
+    await page.goto('/#season');
+    await noSeriousAxe(page);
+    await tapDecoration(page, v);
+    await check(page, 'Theo');
+    await expect(page.locator('#verdict')).toHaveText(word);
+    await expect(page.locator('#result')).toBeFocused();
+    await page.fill('#wish', 'A red sled');
+    await page.click('#wf button[type=submit]');
+    await noSeriousAxe(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${v}.png`, fullPage: true });
+  });
+}
+
+test('off season: no serious axe issues, and taps do not twinkle', async ({ page }) => {
+  await page.goto('/#offseason');
+  await page.evaluate(() => {
+    (window as any).twinkled = false;
+    new MutationObserver(() => { (window as any).twinkled = true; })
+      .observe(document.getElementById('tree')!, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  });
+  await tapDecoration(page, 'nice');
+  expect(await page.evaluate(() => (window as any).twinkled)).toBe(false);
+  await check(page, 'Mia');
+  await expect(page.locator('#result')).toBeFocused();
+  await noSeriousAxe(page);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/offseason.png`, fullPage: true });
+});
+
+test('decorations stay out of keyboard focus and the accessibility tree', async ({ page }) => {
+  await page.goto('/#season');
+  await expect(page.locator('#tree')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#tree [tabindex], #tree a, #tree title')).toHaveCount(0);
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('#tree'))).toBe(false);
+  }
+});
+
+test('reduced motion: snow stands still and there is no confetti', async ({ page }) => {
+  await page.goto('/#season');
+  const snow = () => page.evaluate(() => (document.getElementById('snow') as HTMLCanvasElement).toDataURL());
+  const before = await snow();
+  await tapDecoration(page, 'nice');
+  await check(page, 'Ava');
+  expect(await snow()).toBe(before);
+  // The confetti canvas is only sized when confetti runs.
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (document.getElementById('confetti') as HTMLCanvasElement).width)).toBe(300);
+});
+
+for (const width of [360, 430]) {
+  test(`${width}px: nothing covers the found name or overflows sideways`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/#season');
+    await check(page, 'Maximiliano');
+    expect(overlaps((await page.locator('h1').boundingBox())!, (await page.locator('#snd').boundingBox())!)).toBe(false);
+    const name = (await page.locator('.row.hit b').boundingBox())!;
+    for (const id of ['#tree', '#elf']) expect(overlaps(name, (await page.locator(id).boundingBox())!)).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/w${width}.png`, fullPage: true });
+  });
+}
+
+test('Send to Santa shares the letter, and Email it has no address', async ({ page }) => {
+  await page.addInitScript(() => {
+    (navigator as any).share = (d: any) => { (window as any).shared = d; return Promise.resolve(); };
+  });
+  await page.goto('/#season');
+  await check(page, 'Noah');
+  await page.fill('#wish', 'A red sled');
+  await page.click('#wf button[type=submit]');
+  expect(await page.locator('#mail').getAttribute('href')).toMatch(/^mailto:\?subject=.*A%20red%20sled/);
+  await page.click('#share');
+  await expect(page.locator('#sent')).toContainText('Sent to the North Pole!');
+  expect((await page.evaluate(() => (window as any).shared)).text).toContain('A red sled');
+});
+
+test('the self-hosted fonts load', async ({ page }) => {
+  await page.goto('/#season');
+  const ok = await page.evaluate(async () => {
+    const a = await document.fonts.load('700 30px "Mountains of Christmas"');
+    const b = await document.fonts.load('800 18px Nunito');
+    return a.length > 0 && b.length > 0;
+  });
+  expect(ok).toBe(true);
+});

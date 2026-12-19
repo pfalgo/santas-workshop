@@ -10,14 +10,14 @@ add it as a site in Cloudflare and switch its nameservers at the registrar to th
 
 ## 2. Create the Pages project
 
-Dashboard: **Workers & Pages** > **Create** > **Pages** > **Upload assets**. Name it `santa-list`, upload the `site` folder
-(or `santa-list-site.zip`) and press **Deploy**. Try the `santa-list.pages.dev` address on your phone.
+Dashboard: **Workers & Pages** > **Create** > **Pages** > **Upload assets**. Name it `santas-workshop`, upload the `site` folder
+and press **Deploy**. Try the `santas-workshop.pages.dev` address on your phone.
 
 Or from a terminal in this folder:
 
 ```
-npx wrangler pages project create santa-list --production-branch main
-npx wrangler pages deploy site --project-name santa-list
+npx wrangler pages project create santas-workshop --production-branch main
+npx wrangler pages deploy site --project-name santas-workshop --branch main
 ```
 
 ## 3. Connect santasworkshop.fyi

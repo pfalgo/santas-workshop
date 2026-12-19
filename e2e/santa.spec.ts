@@ -93,6 +93,6 @@ test('the page talks to no other servers', async ({ page }) => {
   page.on('request', r => hosts.add(new URL(r.url()).host));
   await page.goto('/#season');
   await check(page, 'Olivia');
-  const allowed = ['localhost:8788', 'fonts.googleapis.com', 'fonts.gstatic.com']; // fonts go away in S2.1
+  const allowed = ['localhost:8788'];
   for (const h of hosts) expect(allowed).toContain(h);
 });
