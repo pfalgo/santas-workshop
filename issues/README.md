@@ -8,8 +8,8 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 - [ ] S0.3 Feature clips (skipped: test-video-kit not found in Claude projects or Downloads)
 
 ## S1 Deploy
-- [ ] S1.1 Cloudflare Pages project and dev deploy (deployed to the dev preview; phone check pending)
-- [ ] S1.2 Production on santasworkshop.fyi (Patrick's go-ahead required) (deployed to the preview address Dec 19 on his go; domain and www redirect working; live check pending)
+- [x] S1.1 Cloudflare Pages project and dev deploy (the dev preview)
+- [x] S1.2 Production on santasworkshop.fyi (live; Patrick checked it Dec 19, 2026)
 
 ## S2 Polish
 - [x] S2.1 Self-host the fonts
