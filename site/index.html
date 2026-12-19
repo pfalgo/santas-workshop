@@ -989,7 +989,7 @@ function copyText(text, done, blocked) {
 
 /* Share the site with other grown-ups. Kids may press this, so the message never mentions the tree decorations or a name. The linked video does explain the decorations. */
 const SITE = 'https://santasworkshop.fyi/';
-const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice. Every answer is kind, and kids can write a letter to Santa too.\n\nA short how-to video for grown-ups: https://santasworkshop.fyi/video";
+const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice. Every answer is kind, and kids can write a letter to Santa too.\n\nA short how-to video for grown-ups: https://santasworkshop.fyi/for-grown-ups";
 $('tell').addEventListener('click', () => {
   $('told').textContent = '';
   const copy = () => copyText(TELL + '\n\n' + SITE,

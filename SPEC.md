@@ -80,7 +80,7 @@ Before pressing Check, a grown-up can tap a tree decoration (the tree beside the
 - Title, description, canonical and Open Graph/Twitter tags for https://santasworkshop.fyi/, a 1200×630 `og.png`, an `apple-touch-icon.png` and an inline star favicon.
 - `_headers` sets nosniff, no-referrer and a permissions policy with camera, microphone and location off.
 
-- **Share with other grown-ups** (footer) opens the share sheet with the site address, a short message and a link to `/video`, which redirects to the how-to video on TikTok (set in `site/_redirects`); without a share sheet it copies the same message. Kids may press it, so neither the message nor the page mentions the tree decorations, and no child's name is included. The video itself explains the decorations.
+- **Share with other grown-ups** (footer) opens the share sheet with the site address, a short message and a link to `/for-grown-ups`, which redirects to the how-to video on TikTok (set in `site/_redirects`); without a share sheet it copies the same message. Kids may press it, so neither the message nor the page mentions the tree decorations, and no child's name is included. The video itself explains the decorations.
 
 ## 11. Hosting
 
