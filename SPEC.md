@@ -5,7 +5,7 @@ A festive one-page toy at **santasworkshop.fyi**. A grown-up types a child's fir
 ## 1. Privacy (holds in every change)
 
 - First names only. There is no last-name, age, email or photo field.
-- Nothing is sent anywhere. No analytics, no backend, no third-party scripts. The fonts are served from `site/fonts/`.
+- Names, wish lists and letters are never sent anywhere unless the visitor sends them. No backend. The only third-party script is Cloudflare Web Analytics, which Cloudflare adds on santasworkshop.fyi to count visits (Patrick's decision, Dec 19, 2026). Never put a name in the address, where analytics would see it. The fonts are served from `site/fonts/`.
 - The only things stored are in the visitor's own browser `localStorage`:
   - `santa-wish-lists-v1`: wish lists, keyed by the normalized name (`{ key: { name, items[] } }`, at most 12 items of 60 characters each). Removed entirely when empty.
   - `santa-sound-off`: `"1"` when muted. Nothing else.

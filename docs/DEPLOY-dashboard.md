@@ -1,7 +1,7 @@
 # Santa's Naughty or Nice List: hosting at santasworkshop.fyi on Cloudflare
 
 The site is a static folder, `site/`: `index.html`, `og.png` (sharing picture), `apple-touch-icon.png` and `_headers`.
-No build step, no server, and no data sent anywhere. Sound, the share menu and saved wish lists (browser localStorage) all work.
+No build step, no server, and names and wish lists are never sent anywhere. Cloudflare Web Analytics counts visits on the live domain. Sound, the share menu and saved wish lists (browser localStorage) all work.
 
 ## 1. Put the domain on Cloudflare
 

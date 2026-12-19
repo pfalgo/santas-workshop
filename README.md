@@ -23,7 +23,7 @@ Every verdict stays kind. Even Naughty comes with a comeback plan, because Santa
 
 ## Privacy
 
-First names only. No accounts, analytics or server-side code. Wish lists and the mute setting are saved only in your browser, and a letter goes only where you send it.
+First names only. No accounts or server-side code. Visits are counted with Cloudflare Web Analytics. Wish lists and the mute setting are saved only in your browser, and a letter goes only where you send it.
 
 ## Run it locally
 

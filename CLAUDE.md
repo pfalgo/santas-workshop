@@ -17,7 +17,7 @@ One static page, `site/index.html`, served by Cloudflare Pages at santasworkshop
 ## Privacy (never weaken)
 
 - First names only. No other personal fields.
-- Nothing leaves the device: no analytics, no backend, no third-party requests beyond what SPEC section 1 allows. The "talks to no other servers" test must pass.
+- Names, wish lists and letters never leave the device unless the visitor sends them: no backend, no third-party requests beyond what SPEC section 1 allows (Cloudflare Web Analytics, added by Cloudflare on the live domain). Never put a name in the address. The "talks to no other servers" test must pass.
 - `localStorage` holds only `santa-wish-lists-v1` and `santa-sound-off`. Never store verdicts, decoration taps or search history.
 - Use made-up first names in tests and clips.
 
