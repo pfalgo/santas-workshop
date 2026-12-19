@@ -145,7 +145,7 @@ footer{position:relative;z-index:2;text-align:center;color:var(--soft);font-size
 .sendrow .go{flex:1 1 100%}
 .ghost{flex:1 1 120px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:none;color:var(--snow);font:800 16px Nunito,sans-serif;text-decoration:none;cursor:pointer}
 .sent{text-align:center;color:var(--gold);font-weight:800;min-height:24px;margin:10px 0 0}
-footer p{margin:0 0 4px}.fine{font-size:13px;opacity:.8}
+footer p{margin:0 0 4px}footer .ghost{margin:0 auto 4px;padding:0 22px}footer .told{color:var(--gold);font-weight:800;min-height:24px;margin-bottom:8px}.fine{font-size:13px;opacity:.8}
 .clearw{margin-top:8px;min-height:44px;border:0;background:none;color:var(--soft);font:700 13px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tree{position:absolute;z-index:4;left:-12px;bottom:-52px;width:110px;height:147px;pointer-events:none;overflow:visible}
@@ -288,7 +288,7 @@ footer p{margin:0 0 4px}.fine{font-size:13px;opacity:.8}
   </section>
 </main>
 
-<footer><p>Checked twice at the North Pole</p><p class="fine">Your wish list is saved only in this browser and in what you send to Santa. Santa keeps count of how many people visit.</p><button class="clearw" id="clearw" type="button">Clear saved wish lists</button></footer>
+<footer><button class="ghost" id="tell" type="button">Share with other grown-ups</button><p class="told" id="told" aria-live="polite"></p><p>Checked twice at the North Pole</p><p class="fine">Your wish list is saved only in this browser and in what you send to Santa. Santa keeps count of how many people visit.</p><button class="clearw" id="clearw" type="button">Clear saved wish lists</button></footer>
 
 <script>
 {
@@ -971,16 +971,32 @@ $('share').addEventListener('click', () => {
 });
 $('copy').addEventListener('click', () => {
   if (!cur) return;
-  const done = () => sealed('Copied for the North Pole! A grown-up can paste it into a text or email to send it to Santa.');
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(letterText()).then(done).catch(fallbackCopy);
+  copyText(letterText(),
+    () => sealed('Copied for the North Pole! A grown-up can paste it into a text or email to send it to Santa.'),
+    () => { $('sent').textContent = 'Copy was blocked here. Press and hold the letter to copy it.'; });
+});
+function copyText(text, done, blocked) {
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
   else fallbackCopy();
   function fallbackCopy() {
-    const ta = document.createElement('textarea'); ta.value = letterText(); ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     ta.remove();
-    if (ok) done(); else $('sent').textContent = 'Copy was blocked here. Press and hold the letter to copy it.';
+    if (ok) done(); else blocked();
   }
+}
+
+/* Share the site with other grown-ups. The message explains the tree decorations; the page itself never does. No name is included. */
+const SITE = 'https://santasworkshop.fyi/';
+const TELL = "Santa's Naughty or Nice List: type a child's first name and the elves check it twice.\n\nSecret for grown-ups: before you press Check the list, tap the star on the tree for Nice, the red ornament for Naughty or the candy cane for Borderline. Works November 1 to December 25.";
+$('tell').addEventListener('click', () => {
+  $('told').textContent = '';
+  const copy = () => copyText(TELL + '\n\n' + SITE,
+    () => { $('told').textContent = 'Copied. Paste it into a message to another grown-up.'; },
+    () => { $('told').textContent = 'Copy was blocked here. The address is santasworkshop.fyi'; });
+  if (navigator.share) navigator.share({ title: "Santa's Naughty or Nice List", text: TELL, url: SITE }).catch(err => { if (!err || err.name !== 'AbortError') copy(); });
+  else copy();
 });
 let clearArm = null;
 $('clearw').addEventListener('click', () => {

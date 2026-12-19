@@ -80,6 +80,8 @@ Before pressing Check, a grown-up can tap a tree decoration (the tree beside the
 - Title, description, canonical and Open Graph/Twitter tags for https://santasworkshop.fyi/, a 1200×630 `og.png`, an `apple-touch-icon.png` and an inline star favicon.
 - `_headers` sets nosniff, no-referrer and a permissions policy with camera, microphone and location off.
 
+- **Share with other grown-ups** (footer) opens the share sheet with the site address and a short message that explains the tree decorations; without a share sheet it copies the same message. It never includes a child's name, and the page itself never explains the decorations.
+
 ## 11. Hosting
 
 - Cloudflare Pages project `santas-workshop`, output directory `site`. Branch `dev` is the dev preview; `main` is production on santasworkshop.fyi (www redirects to the bare domain).
