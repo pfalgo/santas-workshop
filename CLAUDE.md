@@ -5,7 +5,7 @@ One static page, `site/index.html`, served by Cloudflare Pages at santasworkshop
 ## Release rule (Patrick's standing instruction)
 
 - Patrick gates every production release and checks it himself first. Never deploy to the `main` branch of the Pages project, attach or change the santasworkshop.fyi domain, or change DNS without his go-ahead in this session.
-- Dev deploys are fine without asking: `npm run deploy:dev` (Pages branch `dev`). Post the preview address when you do.
+- Dev deploys are fine without asking: `npm run deploy:dev` (Pages branch `dev`). Give Patrick the preview address in chat, and never write it in this repo: the repo is public.
 - Use Cloudflare for hosting. No other hosts, no paid plans, nothing that bills by usage.
 
 ## Ask Patrick first

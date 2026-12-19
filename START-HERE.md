@@ -30,4 +30,4 @@ Read START-HERE.md, CLAUDE.md, SPEC.md and issues/README.md. Work through the is
 | `CLAUDE.md` | Rules for Claude Code: release gate, privacy, content, tests and clips |
 | `e2e/santa.spec.ts` | Playwright tests for the main behaviours |
 | `issues/` | 10 issues in S0 set up, S1 deploy, S2 polish |
-| `docs/` | Dashboard deploy steps and the StratUX blog post draft (MDX) |
+| `docs/` | Dashboard deploy steps and the README images |

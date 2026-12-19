@@ -11,7 +11,7 @@ add it as a site in Cloudflare and switch its nameservers at the registrar to th
 ## 2. Create the Pages project
 
 Dashboard: **Workers & Pages** > **Create** > **Pages** > **Upload assets**. Name it `santas-workshop`, upload the `site` folder
-and press **Deploy**. Try the `the preview address` address on your phone.
+and press **Deploy**. Try the preview address it gives you on your phone.
 
 Or from a terminal in this folder:
 

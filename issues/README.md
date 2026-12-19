@@ -8,7 +8,7 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 - [ ] S0.3 Feature clips (skipped: test-video-kit not found in Claude projects or Downloads)
 
 ## S1 Deploy
-- [x] S1.1 Cloudflare Pages project and dev deploy (the dev preview)
+- [x] S1.1 Cloudflare Pages project and dev deploy
 - [x] S1.2 Production on santasworkshop.fyi (live; Patrick checked it Dec 19, 2026)
 
 ## S2 Polish
@@ -16,4 +16,4 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 - [ ] S2.2 Real-phone pass (emulated 360 and 430 px pass; real iPhone and Android still to check after S1.1; Patrick confirmed the letter picture on a real phone Dec 19)
 - [x] S2.3 Accessibility pass
 - [ ] S2.4 Optional: split the file (only if Patrick asks)
-- [ ] S2.5 Blog post (separate repo)
+- [x] S2.5 Blog post (moved to its own repo)
