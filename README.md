@@ -4,6 +4,14 @@ Type a child's first name and the elves search Santa's list, then show a kind ve
 
 **Try it:** [santasworkshop.fyi](https://santasworkshop.fyi)
 
+| The elves search the list | A Nice verdict | A Naughty verdict |
+|---|---|---|
+| <img src="docs/images/search.jpg" width="240" alt="The parchment scroll with the name Olivia highlighted and marked Found"> | <img src="docs/images/nice.jpg" width="240" alt="Olivia is on the Nice list, with a gold star, confetti and three kindness ideas"> | <img src="docs/images/naughty.jpg" width="240" alt="Theo has a few naughty marks, with an elf shoveling coal and a kind comeback plan"> |
+
+The letter that **Send to Santa** shares:
+
+<img src="docs/images/letter.jpg" width="400" alt="A letter to Santa on lined paper with a wish list, signed Olivia, with a red wax seal">
+
 ## Secret instructions for grown-ups
 
 You can choose the verdict. Before you press **Check the list**, tap one decoration on the tree beside the scroll:
