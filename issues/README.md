@@ -5,7 +5,7 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 ## S0 Set up
 - [x] S0.1 Start the local repo
 - [x] S0.2 Make the test suite pass
-- [ ] S0.3 Feature clips (skipped: test-video-kit not found on this machine)
+- [ ] S0.3 Feature clips (skipped: test-video-kit not found in Claude projects or Downloads)
 
 ## S1 Deploy
 - [ ] S1.1 Cloudflare Pages project and dev deploy
