@@ -13,7 +13,7 @@ Work in order. Tick each when its "Done when" holds and `npm test` passes.
 
 ## S2 Polish
 - [x] S2.1 Self-host the fonts
-- [ ] S2.2 Real-phone pass (emulated 360 and 430 px pass; real iPhone and Android still to check after S1.1)
+- [ ] S2.2 Real-phone pass (emulated 360 and 430 px pass; real iPhone and Android still to check after S1.1; Patrick confirmed the letter picture on a real phone Dec 19)
 - [x] S2.3 Accessibility pass
 - [ ] S2.4 Optional: split the file (only if Patrick asks)
 - [ ] S2.5 Blog post (separate repo)
